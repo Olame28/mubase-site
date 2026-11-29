@@ -160,7 +160,7 @@ p { color: var(--muted); }
 }
 @media (max-width: 760px) {
   .nav__toggle { display: block; }
-  .nav__links { position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; background: rgba(15, 17, 21, .98); border-bottom: 1px solid var(--line); display: none; }
+  .nav__links { position: absolute; top: 68px; left: 0; right: 0; max-height: calc(100vh - 68px); max-height: calc(100dvh - 68px); overflow-y: auto; overscroll-behavior: contain; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; background: rgba(15, 17, 21, .98); border-bottom: 1px solid var(--line); display: none; }
   .nav__links.is-open { display: flex; }
   .nav__links a:not(.btn) { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .nav__links .btn { margin-top: 14px; }

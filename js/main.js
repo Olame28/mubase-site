@@ -2,7 +2,7 @@
   'use strict';
 
   // Numéro WhatsApp principal (format international, chiffres uniquement)
-  var WHATSAPP = '243825451103';
+  var WHATSAPP = '243979373663';
 
   document.querySelectorAll('[data-wa]').forEach(function (el) {
     el.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(el.getAttribute('data-wa'));
@@ -10,23 +10,34 @@
     el.rel = 'noopener';
   });
 
+  var nav = document.querySelector('.nav');
   var toggle = document.querySelector('.nav__toggle');
   var links = document.getElementById('nav-links');
-  toggle.addEventListener('click', function () {
-    var open = links.classList.toggle('is-open');
+  function setMenu(open) {
+    links.classList.toggle('is-open', open);
+    nav.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-  });
-  links.addEventListener('click', function (e) {
-    if (e.target.tagName === 'A') {
-      links.classList.remove('is-open');
-      toggle.setAttribute('aria-expanded', 'false');
-    }
-  });
+    toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  }
+  toggle.addEventListener('click', function () { setMenu(!links.classList.contains('is-open')); });
+  links.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
 
-  var nav = document.querySelector('.nav');
   var onScroll = function () { nav.classList.toggle('is-scrolled', window.scrollY > 20); };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // Événements : masquer automatiquement ceux dont la date est passée
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+  var events = document.querySelectorAll('.event[data-until]');
+  var upcoming = 0;
+  events.forEach(function (ev) {
+    var end = new Date(ev.getAttribute('data-until') + 'T23:59:59');
+    if (end < today) ev.hidden = true; else upcoming++;
+  });
+  var empty = document.querySelector('.events__empty');
+  if (empty && events.length && !upcoming) empty.hidden = false;
 
   function fmtPrice(p) {
     if (p.fc) return p.fc.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' FC';
@@ -61,6 +72,34 @@
     });
   });
   renderMenu('food');
+
+  // Apparition au défilement
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  // Lien actif dans la navigation
+  var navLinks = Array.prototype.slice.call(links.querySelectorAll('a[href^="#"]:not(.btn)'));
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        navLinks.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + en.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach(function (a) {
+      var sec = document.querySelector(a.getAttribute('href'));
+      if (sec) spy.observe(sec);
+    });
+  }
 
   document.getElementById('year').textContent = new Date().getFullYear();
 })();

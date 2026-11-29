@@ -11,6 +11,8 @@ Site vitrine de MUBASE (Goma, Himbi 2) : **Gym**, **Salon**, **Coffee & Restaura
 | Textes, tarifs gym, services salon et lavage, adresse | `index.html` |
 | Menu du resto (catégories, plats, prix) | `js/menu.js` |
 | Numéro WhatsApp utilisé par tous les boutons | `js/main.js` (`WHATSAPP`) |
+| Événements (masqués automatiquement après la date `data-until`) | section `#evenements` de `index.html` |
+| Photos (galerie, héros, affiches) | `assets/img/` |
 | Couleurs et mise en page | `css/style.css` |
 
 ## Lancer en local
